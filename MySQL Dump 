@@ -1,0 +1,126 @@
+-- MySQL Dump - Airbnb Schema
+-- Server version: 8.0.45
+-- Host: localhost
+-- Database: airbnb
+
+-- Disable foreign key and unique checks for smooth import
+SET FOREIGN_KEY_CHECKS=0;
+SET UNIQUE_CHECKS=0;
+SET SQL_MODE='NO_AUTO_VALUE_ON_ZERO';
+SET NAMES utf8mb4;
+
+-- =====================================================
+-- Table structure for table `state`
+-- =====================================================
+DROP TABLE IF EXISTS `state`;
+CREATE TABLE `state` (
+  `id` VARCHAR(36) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
+  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =====================================================
+-- Table structure for table `city`
+-- =====================================================
+DROP TABLE IF EXISTS `city`;
+CREATE TABLE `city` (
+  `id` VARCHAR(36) NOT NULL,
+  `state_id` VARCHAR(36) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
+  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  INDEX (`state_id`),
+  CONSTRAINT `city_state_fk` FOREIGN KEY (`state_id`) REFERENCES `state` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =====================================================
+-- Table structure for table `user`
+-- =====================================================
+DROP TABLE IF EXISTS `user`;
+CREATE TABLE `user` (
+  `id` VARCHAR(36) NOT NULL,
+  `email` VARCHAR(255) NOT NULL UNIQUE,
+  `password` VARCHAR(255) NOT NULL,
+  `first_name` VARCHAR(100) NOT NULL,
+  `last_name` VARCHAR(100) NOT NULL,
+  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =====================================================
+-- Table structure for table `amenity`
+-- =====================================================
+DROP TABLE IF EXISTS `amenity`;
+CREATE TABLE `amenity` (
+  `id` VARCHAR(36) NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
+  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =====================================================
+-- Table structure for table `place`
+-- =====================================================
+DROP TABLE IF EXISTS `place`;
+CREATE TABLE `place` (
+  `id` VARCHAR(36) NOT NULL,
+  `user_id` VARCHAR(36) NOT NULL,
+  `city_id` VARCHAR(36) NOT NULL,
+  `name` VARCHAR(255) NOT NULL,
+  `description` TEXT,
+  `number_rooms` INT DEFAULT 0,
+  `number_bathrooms` INT DEFAULT 0,
+  `max_guest` INT DEFAULT 1,
+  `price_by_night` INT DEFAULT 0,
+  `latitude` FLOAT DEFAULT NULL,
+  `longitude` FLOAT DEFAULT NULL,
+  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  INDEX (`user_id`),
+  INDEX (`city_id`),
+  CONSTRAINT `place_user_fk` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `place_city_fk` FOREIGN KEY (`city_id`) REFERENCES `city` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =====================================================
+-- Table structure for table `placeamenity` (many-to-many)
+-- =====================================================
+DROP TABLE IF EXISTS `placeamenity`;
+CREATE TABLE `placeamenity` (
+  `place_id` VARCHAR(36) NOT NULL,
+  `amenity_id` VARCHAR(36) NOT NULL,
+  PRIMARY KEY (`place_id`, `amenity_id`),
+  INDEX (`amenity_id`),
+  CONSTRAINT `placeamenity_place_fk` FOREIGN KEY (`place_id`) REFERENCES `place` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `placeamenity_amenity_fk` FOREIGN KEY (`amenity_id`) REFERENCES `amenity` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =====================================================
+-- Table structure for table `review`
+-- =====================================================
+DROP TABLE IF EXISTS `review`;
+CREATE TABLE `review` (
+  `id` VARCHAR(36) NOT NULL,
+  `user_id` VARCHAR(36) NOT NULL,
+  `place_id` VARCHAR(36) NOT NULL,
+  `text` TEXT,
+  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  INDEX (`user_id`),
+  INDEX (`place_id`),
+  CONSTRAINT `review_user_fk` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `review_place_fk` FOREIGN KEY (`place_id`) REFERENCES `place` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Re-enable foreign key and unique checks
+SET FOREIGN_KEY_CHECKS=1;
+SET UNIQUE_CHECKS=1;
+
+-- Dump completed
